@@ -1,0 +1,9 @@
+{
+  "escolhido": "logística",
+  "params": {"C": 1.0},
+  "params_xgboost": {"max_depth": 2, "learning_rate": 0.1, "n_estimators": 100, "min_child_weight": 10},
+  "auc_logistica": 0.7315,
+  "auc_xgboost": 0.7325,
+  "diferenca": 0.0010,
+  "erro_padrao": 0.0027
+}
