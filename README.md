@@ -55,9 +55,9 @@ A ordem funciona; **a chance dos quentes sai 5,4 pontos acima da real**, então 
 | --- | --- |
 | `Score_do_Lead__c` (projeto 02), `Faixa_do_Score__c`, `Motivos_do_Score__c`, `Score_Calculado_em__c` | o resultado do modelo no lead |
 | Flow `Priorizar_Lead_Quente` | lead em aberto que passa a Quente: tarefa de prioridade alta para o dono, com os motivos |
-| Lista `Leads quentes` e 2 conjuntos de permissões | vendas lê, só a carga grava |
+| Lista `Leads quentes` e 2 conjuntos de permissões | vendas lê faixa, motivos e data; só a carga grava esses três |
 
-Os 697 leads em aberto têm score em [`entregas/score_dos_leads.csv`](entregas/score_dos_leads.csv): 89 quentes, 213 mornos e 395 frios. **Estado:** os 7 componentes passaram no deploy de teste (`--dry-run`) contra a org. A implantação e a gravação do score ainda não foram feitas, e o Flow ainda não rodou.
+Os 697 leads em aberto têm score em [`entregas/score_dos_leads.csv`](entregas/score_dos_leads.csv): 89 quentes, 213 mornos e 395 frios. **Na org (Developer Edition), em 02/12/2026:** 7 componentes implantados sem erro; 697 de 697 leads gravados, iguais à lista; o Flow criou 89 tarefas, uma por lead quente, com o dono e os motivos certos. Rodar a carga de novo não criou tarefa repetida. Quem gravou perdeu a permissão de gravação depois da carga.
 
 ## Limites
 
@@ -65,6 +65,7 @@ Os 697 leads em aberto têm score em [`entregas/score_dos_leads.csv`](entregas/s
 - **Lead em aberto há semanas:** o score é a chance na entrada. Quem já passou 60 dias sem converter tem menos chance que o score diz.
 - **Hora dos eventos:** o gerador não grava quando a visita ou o e-mail aconteceu, então não dá para provar que tudo veio antes da conversão.
 - **2026 não era desconhecido:** as taxas por canal do período inteiro já tinham aparecido em projetos anteriores. O que o protocolo protege é o desempenho dos modelos.
+- **O vendedor ainda edita o número do score:** o conjunto `NovaTech_Vendas`, do projeto 02, dá edição em `Score_do_Lead__c`. A faixa, que dispara o Flow, ele só lê.
 
 ## CI/CD
 
@@ -94,7 +95,7 @@ Lead scoring for NovaTech, a fictional B2B SaaS, on synthetic leads: probability
 
 **Solution.** A protocol committed before any model (time split, three-month gap, selection rule, sealed test); logistic regression vs XGBoost with 5 time folds on 4,741 training leads; SHAP per input; Salesforce fields, list view and a Flow that creates a next-day task for hot leads.
 
-**Result.** Logistic regression was selected: validation AUC 0.7315 vs 0.7325, a gap smaller than its standard error. On 1,830 leads from 2026: **AUC 0.716 (95% CI 0.686 to 0.746)**, and the top 20% by score hold **41.5% of conversions**. Hot leads convert at 42.8% vs 48.2% predicted, so the score ranks better than it promises. **Status:** the 7 Salesforce components passed a dry-run deploy; they are not deployed and scores are not loaded yet. SHAP shows association, not cause.
+**Result.** Logistic regression was selected: validation AUC 0.7315 vs 0.7325, a gap smaller than its standard error. On 1,830 leads from 2026: **AUC 0.716 (95% CI 0.686 to 0.746)**, and the top 20% by score hold **41.5% of conversions**. Hot leads convert at 42.8% vs 48.2% predicted, so the score ranks better than it promises. **In the org (Developer Edition):** 7 components deployed, 697 of 697 leads scored, 89 tasks created by the Flow (one per hot lead) and none repeated on a second run. SHAP shows association, not cause.
 
 ## Licença · License
 
