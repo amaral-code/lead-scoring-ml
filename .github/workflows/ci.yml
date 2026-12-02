@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: pip install ruff==0.17.6
+      - run: ruff check .
+
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      # a validação cruzada refeita tem de chegar na mesma escolha
+      - run: python -m scoring validar
+      - run: python -m scoring relatorio
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - run: npm install --global @salesforce/cli
+      - run: sf project convert source --manifest manifest/package.xml --output-dir mdapi
