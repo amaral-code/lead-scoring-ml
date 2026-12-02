@@ -55,7 +55,7 @@ A ordem funciona; **a chance dos quentes sai 5,4 pontos acima da real**, então 
 | --- | --- |
 | `Score_do_Lead__c` (projeto 02), `Faixa_do_Score__c`, `Motivos_do_Score__c`, `Score_Calculado_em__c` | o resultado do modelo no lead |
 | Flow `Priorizar_Lead_Quente` | lead em aberto que passa a Quente: tarefa de prioridade alta para o dono, com os motivos |
-| Lista `Leads quentes` e 2 conjuntos de permissões | vendas lê faixa, motivos e data; só a carga grava esses três |
+| Lista `Leads quentes` e 2 conjuntos de permissões | vendas lê; só a carga grava (a edição do número pelo vendedor, que vinha do projeto 02, foi retirada) |
 
 Os 697 leads em aberto têm score em [`entregas/score_dos_leads.csv`](entregas/score_dos_leads.csv): 89 quentes, 213 mornos e 395 frios. **Na org (Developer Edition), em 02/12/2026:** 7 componentes implantados sem erro; 697 de 697 leads gravados, iguais à lista; o Flow criou 89 tarefas, uma por lead quente, com o dono e os motivos certos. Rodar a carga de novo não criou tarefa repetida. Quem gravou perdeu a permissão de gravação depois da carga.
 
@@ -66,7 +66,6 @@ Os 697 leads em aberto têm score em [`entregas/score_dos_leads.csv`](entregas/s
 - **Lead em aberto há semanas:** o score é a chance na entrada. Quem já passou 60 dias sem converter tem menos chance que o score diz.
 - **Hora dos eventos:** o gerador não grava quando a visita ou o e-mail aconteceu, então não dá para provar que tudo veio antes da conversão.
 - **2026 não era desconhecido:** as taxas por canal do período inteiro já tinham aparecido em projetos anteriores. O que o protocolo protege é o desempenho dos modelos.
-- **O vendedor ainda edita o número do score:** o conjunto `NovaTech_Vendas`, do projeto 02, dá edição em `Score_do_Lead__c`. A faixa, que dispara o Flow, ele só lê.
 
 ## CI/CD
 
