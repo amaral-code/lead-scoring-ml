@@ -61,6 +61,7 @@ Os 697 leads em aberto têm score em [`entregas/score_dos_leads.csv`](entregas/s
 
 ## Limites
 
+- **Os números do XGBoost mudam com o sistema:** o sorteio de linhas e colunas difere entre Windows e Linux (até 0,017 na captura). Os da logística são idênticos, e o CI confere que a escolha é a mesma.
 - **SHAP é associação, não causa:** pedir demo acompanha a conversão; empurrar demo para todos não dá o mesmo efeito.
 - **Lead em aberto há semanas:** o score é a chance na entrada. Quem já passou 60 dias sem converter tem menos chance que o score diz.
 - **Hora dos eventos:** o gerador não grava quando a visita ou o e-mail aconteceu, então não dá para provar que tudo veio antes da conversão.
@@ -71,7 +72,7 @@ Os 697 leads em aberto têm score em [`entregas/score_dos_leads.csv`](entregas/s
 
 | Workflow | Quando | O que faz |
 | --- | --- | --- |
-| CI | push e pull request | ruff, 14 testes, validação cruzada refeita, relatório e conversão dos metadados |
+| CI | push e pull request | ruff, 15 testes, validação cruzada refeita, relatório e conversão dos metadados |
 | Release | tag `v*` | refaz o score e o pacote do Salesforce e publica a release |
 | Deploy | push em `force-app` | deploy de teste na org, se houver o segredo `SF_AUTH_URL`; implantar é manual |
 
