@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Leads_quentes</fullName>
+    <columns>FULL_NAME</columns>
+    <columns>LEAD.COMPANY</columns>
+    <columns>LEAD.STATUS</columns>
+    <columns>Score_do_Lead__c</columns>
+    <columns>Faixa_do_Score__c</columns>
+    <columns>Motivos_do_Score__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Faixa_do_Score__c</field>
+        <operation>equals</operation>
+        <value>Quente</value>
+    </filters>
+    <filters>
+        <field>LEAD.STATUS</field>
+        <operation>equals</operation>
+        <value>Novo,Em qualificação</value>
+    </filters>
+    <label>Leads quentes</label>
+</ListView>

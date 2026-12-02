@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <description>Lead em aberto que passa a Quente: tarefa de prioridade alta para o dono ligar até o dia seguinte, com os motivos do score. Dono fila não recebe tarefa. Fora do modo migração.</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>Amanha</name>
+        <dataType>Date</dataType>
+        <expression>{!$Flow.CurrentDate} + 1</expression>
+    </formulas>
+    <formulas>
+        <name>Assunto</name>
+        <dataType>String</dataType>
+        <expression>&quot;Ligar para lead quente (score &quot; &amp; TEXT({!$Record.Score_do_Lead__c}) &amp; &quot;)&quot;</expression>
+    </formulas>
+    <interviewLabel>Priorizar lead quente {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Priorizar lead quente</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <name>Criar_a_Tarefa</name>
+        <label>Criar a tarefa do dono</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>Amanha</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <elementReference>$Record.Motivos_do_Score__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>$Record.OwnerId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>High</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Not Started</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <elementReference>Assunto</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhoId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Criar_a_Tarefa</targetReference>
+        </connector>
+        <filterFormula>AND(ISPICKVAL({!$Record.Faixa_do_Score__c}, &quot;Quente&quot;), OR(ISNEW(), ISCHANGED({!$Record.Faixa_do_Score__c})), NOT({!$Record.IsConverted}), OR(ISPICKVAL({!$Record.Status}, &quot;Novo&quot;), ISPICKVAL({!$Record.Status}, &quot;Em qualificação&quot;)), LEFT({!$Record.OwnerId}, 3) = &quot;005&quot;, NOT({!$Permission.Modo_Migracao}))</filterFormula>
+        <object>Lead</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>
