@@ -19,7 +19,8 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: pytest -q
-      - run: python -m scoring relatorio && git diff --exit-code entregas docs/resultados.md
+      # a lista do CRM tem de ser idêntica; o relatório é conferido com tolerância nos testes
+      - run: python -m scoring relatorio && git diff --exit-code entregas
       - uses: actions/setup-node@v6
         with:
           node-version: "22"

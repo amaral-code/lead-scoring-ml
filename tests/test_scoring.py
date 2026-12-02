@@ -1,4 +1,5 @@
 """Protocolo, escolha, teste, explicação, lista do CRM e metadados."""
+import re
 import xml.etree.ElementTree as ET
 
 import numpy as np
@@ -88,7 +89,12 @@ def test_lista_do_crm_atual_e_dentro_das_regras():
 
 
 def test_resultados_md_atual():
-    assert (A.RAIZ / "docs/resultados.md").read_text(encoding="utf-8") == resultados_md()
+    # o XGBoost muda na 3ª casa entre Windows e Linux: o texto é exato, os números têm folga de 0,002
+    numero = re.compile(r"\d+,\d+")
+    salvo, novo = (A.RAIZ / "docs/resultados.md").read_text(encoding="utf-8"), resultados_md()
+    assert numero.sub("#", salvo) == numero.sub("#", novo)
+    valores = [[float(x.replace(",", ".")) for x in numero.findall(t)] for t in (salvo, novo)]
+    assert valores[0] == pytest.approx(valores[1], abs=0.0021)
 
 
 def test_flow_so_avisa_dono_pessoa_de_lead_aberto():
