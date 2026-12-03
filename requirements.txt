@@ -1,6 +1,6 @@
 novatech @ git+https://github.com/amaral-code/novatech-data-generator@v1.1.1
 scikit-learn==1.9.1
-xgboost==3.2.0
+xgboost==3.4.1
 shap==0.51.0
 numpy==2.4.6
 pandas==3.1.2
