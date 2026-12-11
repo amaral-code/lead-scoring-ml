@@ -43,8 +43,14 @@ def resultados_md() -> str:
     linhas += ["", "## Peso de cada entrada (|SHAP| médio no treino)", "", "| Entrada | Logística | XGBoost |", "| --- | ---: | ---: |"]
     ia, ib = E.importancia(E.shap_por_entrada(m, tr, tr)), E.importancia(E.shap_por_entrada(x, tr, tr))
     linhas += [f"| {e} | {br(v)} | {br(ib[e])} |" for e, v in ia.items()]
-    f = crm.lista()["Faixa_do_Score__c"].value_counts()
-    linhas += ["", "## Leads em aberto com score", "", f"{f.sum()}: " + ", ".join(f"{n} {f[n]}" for n in ("Quente", "Morno", "Frio")) + "."]
+    lista, ab = crm.lista(), D.abertos()
+    f = lista["Faixa_do_Score__c"].value_counts()
+    entrada = A.prob(m, ab).sum()
+    linhas += ["", "## Leads em aberto com score", "",
+               "O score é a chance de hoje: a chance da entrada corrigida pelos dias em aberto sem converter.", "",
+               f"{f.sum()}: " + ", ".join(f"{n} {f[n]}" for n in ("Quente", "Morno", "Frio")) + ". "
+               f"Conversões esperadas: {br(lista['Score_do_Lead__c'].sum() / 100, 0)} "
+               f"(pela chance da entrada seriam {br(entrada, 0)})."]
     return "\n".join(linhas) + "\n"
 
 

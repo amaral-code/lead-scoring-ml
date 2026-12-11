@@ -27,6 +27,23 @@ def prob(modelo, d: pd.DataFrame) -> np.ndarray:
     return modelo.predict_proba(d[D.ENTRADAS])[:, 1]
 
 
+def ainda_converte(idade: np.ndarray) -> np.ndarray:
+    """Dos leads que convertem em 90 dias, a parte que ainda não tinha convertido aos `idade` dias (no treino)."""
+    tr = D.treino()
+    dias = np.sort((tr["converted_date"] - tr["created_date"]).dt.days[tr["rotulo"] == 1].to_numpy())
+    return 1 - np.searchsorted(dias, np.asarray(idade), side="right") / len(dias)
+
+
+def chance_hoje(p: np.ndarray, idade: np.ndarray) -> np.ndarray:
+    """Chance de converter de um lead aberto há `idade` dias que ainda não converteu (Bayes sobre a chance na entrada).
+
+    Quem converte converte cedo (mediana de 17 dias), então a chance cai rápido: aos 60 dias sobra 1,6% da de entrada.
+    Em 6 fotos de 2026, a captura nos 20% de cima foi de 42,5% para 69,0% (experimentos/leads_parados.py).
+    """
+    s = ainda_converte(idade)
+    return p * s / (1 - p + p * s)
+
+
 def cortes(modelo) -> tuple[float, float]:
     """Cortes de Quente e Morno, fixados nos scores do treino."""
     p = prob(modelo, D.treino())

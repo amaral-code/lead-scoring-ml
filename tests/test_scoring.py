@@ -83,7 +83,7 @@ def test_lista_do_crm_atual_e_dentro_das_regras():
     d = crm.lista()
     assert len(d) == 697 and d["ID_NovaTech__c"].is_unique
     assert d["Score_do_Lead__c"].between(0, 100).all() and (d["Motivos_do_Score__c"].str.len() <= 255).all()
-    assert d["Faixa_do_Score__c"].value_counts().to_dict() == {"Frio": 395, "Morno": 213, "Quente": 89}
+    assert d["Faixa_do_Score__c"].value_counts().to_dict() == {"Frio": 635, "Morno": 42, "Quente": 20}
     pd.testing.assert_frame_equal(pd.read_csv(A.RAIZ / "entregas/score_dos_leads.csv"), d, check_dtype=False)
 
 
@@ -131,7 +131,6 @@ def test_vendas_so_le_o_score():
     assert {e.text for e in r.findall(".//m:editable", NS)} == {"false"}
 
 
-@pytest.mark.xfail(strict=True, reason="achado: o CRM recebe a chance na entrada, mesmo de lead parado há semanas")
 def test_score_do_crm_desconta_o_tempo_em_aberto():
     # quem converte converte cedo (mediana de 17 dias); aberto há mais de 60 dias, sobra 1,6% da chance de entrada
     d = crm.lista().merge(D.abertos()[["lead_id", "created_date"]], left_on="ID_NovaTech__c", right_on="lead_id")

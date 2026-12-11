@@ -15,12 +15,14 @@ SF = shutil.which("sf") or "sf"
 
 
 def lista() -> pd.DataFrame:
-    """Um lead em aberto por linha, do maior score para o menor. Score = chance em 90 dias, de 0 a 100."""
+    """Um lead em aberto por linha, do maior score para o menor. Score = chance de converter de hoje até os 90 dias, de 0 a 100."""
     m, d = A.final(), D.abertos()
-    p = A.prob(m, d)
+    idade = (D.FIM - d["created_date"]).dt.days.to_numpy()
+    p = A.chance_hoje(A.prob(m, d), idade)      # a chance de hoje, e não a da entrada
     v = E.shap_por_entrada(m, d, D.treino())
+    motivos = [(f"- aberto há {a} dias; " if a > 30 else "") + t for a, t in zip(idade, E.motivos(v, d))]
     out = pd.DataFrame({"ID_NovaTech__c": d["lead_id"], "Score_do_Lead__c": (p * 100).round().astype(int),
-                        "Faixa_do_Score__c": A.faixa(p, *A.cortes(m)), "Motivos_do_Score__c": E.motivos(v, d), "_p": p})
+                        "Faixa_do_Score__c": A.faixa(p, *A.cortes(m)), "Motivos_do_Score__c": motivos, "_p": p})
     return out.sort_values(["_p", "ID_NovaTech__c"], ascending=[False, True], ignore_index=True).drop(columns="_p")
 
 

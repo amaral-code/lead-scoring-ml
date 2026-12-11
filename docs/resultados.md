@@ -42,4 +42,6 @@ Cortes fixados no treino: Quente a partir de 31,2%, Morno a partir de 16,2%.
 
 ## Leads em aberto com score
 
-697: Quente 89, Morno 213, Frio 395.
+O score é a chance de hoje: a chance da entrada corrigida pelos dias em aberto sem converter.
+
+697: Quente 20, Morno 42, Frio 635. Conversões esperadas: 36 (pela chance da entrada seriam 124).

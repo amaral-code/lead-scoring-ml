@@ -13,7 +13,6 @@ nos últimos 90 dias e não converteram até ali) e se converteram depois dela. 
 import sys
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
 
@@ -25,18 +24,6 @@ from scoring import dados as D  # noqa: E402
 FOTOS = pd.date_range("2026-03-31", "2026-08-31", freq="ME")   # a última ainda tem 90 dias de futuro até FIM
 
 
-def ainda_converte(idade: np.ndarray) -> np.ndarray:
-    """Dos que convertem em 90 dias, a parte que ainda não converteu aos `idade` dias (treino)."""
-    tr = D.treino()
-    dias = (tr["converted_date"] - tr["created_date"]).dt.days[tr["rotulo"] == 1].to_numpy()
-    return np.array([(dias > a).mean() for a in idade])
-
-
-def chance_hoje(p: np.ndarray, idade: np.ndarray) -> np.ndarray:
-    s = ainda_converte(idade)
-    return p * s / (1 - p + p * s)
-
-
 def fotos(modelo) -> pd.DataFrame:
     L, partes = D.leads(), []
     for s in FOTOS:
@@ -44,7 +31,7 @@ def fotos(modelo) -> pd.DataFrame:
         o["foto"], o["idade"] = s, (s - o["created_date"]).dt.days
         o["y"] = ((o["converted_date"] > s) & (o["converted_date"] - o["created_date"] <= D.MATURIDADE)).astype(int)
         o["na_entrada"] = A.prob(modelo, o)
-        o["hoje"] = chance_hoje(o["na_entrada"].to_numpy(), o["idade"].to_numpy())
+        o["hoje"] = A.chance_hoje(o["na_entrada"].to_numpy(), o["idade"].to_numpy())
         partes.append(o)
     return pd.concat(partes, ignore_index=True)
 
