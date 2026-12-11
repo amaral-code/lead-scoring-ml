@@ -88,7 +88,7 @@ A ordem funciona; **a chance dos quentes sai 5,4 pontos acima da real**, então 
 | Flow `Priorizar_Lead_Quente` | lead em aberto que passa a Quente: tarefa de prioridade alta para o dono, com os motivos |
 | Lista `Leads quentes` e 2 conjuntos de permissões | vendas lê; só a carga grava (a edição do número pelo vendedor, que vinha do projeto 02, foi retirada) |
 
-Os 697 leads em aberto têm score em [`entregas/score_dos_leads.csv`](entregas/score_dos_leads.csv): **20 quentes, 42 mornos e 635 frios**, com 36 conversões esperadas. **Na org (Developer Edition), em 02/12/2026, ainda com a chance da entrada (89 quentes):** 7 componentes implantados sem erro; 697 de 697 leads gravados, iguais à lista; o Flow criou 89 tarefas, uma por lead quente, com o dono e os motivos certos. Rodar a carga de novo não criou tarefa repetida. Quem gravou perdeu a permissão de gravação depois da carga.
+Os 697 leads em aberto têm score em [`entregas/score_dos_leads.csv`](entregas/score_dos_leads.csv): **20 quentes, 42 mornos e 635 frios**, com 36 conversões esperadas. **Na org (Developer Edition), em 02/12/2026, com a chance da entrada (89 quentes):** 7 componentes implantados sem erro; 697 de 697 leads gravados, iguais à lista; o Flow criou 89 tarefas, uma por lead quente, com o dono e os motivos certos. Rodar a carga de novo não criou tarefa repetida. Quem gravou perdeu a permissão de gravação depois da carga.
 
 ## Lead parado perde chance
 
@@ -116,7 +116,7 @@ A chance de hoje é a da entrada corrigida por Bayes: dos leads que convertem, q
 
 - **Os números do XGBoost mudam com o sistema:** o sorteio de linhas e colunas difere entre Windows e Linux (até 0,017 na captura). Os da logística são idênticos, e o CI confere que a escolha é a mesma.
 - **SHAP é associação, não causa:** pedir demo acompanha a conversão; empurrar demo para todos não dá o mesmo efeito.
-- **A org ainda tem os scores antigos.** A carga de 02/12 gravou a chance da entrada (89 Quentes e 89 tarefas). Refazer a carga muda dados da org e depende de aprovação.
+- **A org recebeu a chance de hoje em 11/12/2026:** 697 de 697 leads iguais à lista (20 Quentes, 42 Mornos, 635 Frios), sem falha, e a permissão de gravação retirada depois. Os 20 Quentes já tinham tarefa, então o Flow não criou nenhuma. **Ficaram 69 tarefas abertas de leads que deixaram de ser Quentes:** o Flow cria tarefa quando o lead vira Quente, mas não fecha quando ele deixa de ser.
 - **A demora até converter é a mesma para todos.** No gerador, é sorteada à parte; em dado real, conferir se lead grande demora mais.
 - **Hora dos eventos:** o gerador não grava quando a visita ou o e-mail aconteceu, então não dá para provar que tudo veio antes da conversão.
 - **2026 não era desconhecido:** as taxas por canal do período inteiro já tinham aparecido em projetos anteriores. O que o protocolo protege é o desempenho dos modelos.

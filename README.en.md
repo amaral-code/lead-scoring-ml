@@ -76,7 +76,7 @@ The open list is now 20 Hot, 42 Warm and 635 Cold leads, with 36 expected conver
 
 ## Limits
 
-- **The org still holds the old scores** (89 Hot, 89 tasks from the 02/12 load). Reloading changes org data and needs approval.
+- **The org got today's chance on 11/12/2026:** 697 of 697 leads match the list (20 Hot), with no failures. **69 open tasks remain for leads that are no longer Hot:** the Flow creates a task when a lead turns Hot but never closes it.
 - **Time to convert is assumed to be the same for every lead.** That holds in the generator; with real data, check it.
 - **SHAP shows association, not cause.**
 - **XGBoost numbers vary by OS.** The logistic regression's numbers are identical everywhere.

@@ -36,5 +36,6 @@
 
    Na lista atual: Quentes de 89 para 20; conversões esperadas de 124 para 36. O achado foi commitado como teste xfail
    antes do conserto.
-2. **A org ainda tem os scores antigos.** A carga de 02/12/2026 gravou a chance na entrada e criou 89 tarefas. Refazer
-   a carga muda dados da org e fica para quando o dono da org aprovar.
+2. **A org recebeu a chance de hoje em 11/12/2026, com o OK do dono.** Carga de 697 leads, 0 falhas, 697 de 697 iguais à
+   lista. Os 20 Quentes já tinham tarefa da carga de 02/12, e o Flow não repetiu nenhuma. Ficaram 69 tarefas abertas de
+   leads que deixaram de ser Quentes: o Flow não fecha tarefa quando o lead sai da faixa.
