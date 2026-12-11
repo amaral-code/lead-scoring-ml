@@ -2,9 +2,39 @@
 
 [![CI](https://github.com/amaral-code/lead-scoring-ml/actions/workflows/ci.yml/badge.svg)](https://github.com/amaral-code/lead-scoring-ml/actions/workflows/ci.yml) [![Release](https://github.com/amaral-code/lead-scoring-ml/actions/workflows/release.yml/badge.svg)](https://github.com/amaral-code/lead-scoring-ml/actions/workflows/release.yml)
 
-[English below](#english)
+[English](README.en.md)
 
 Qual lead o vendedor liga primeiro? Um modelo dá a cada lead a chance de converter em 90 dias, explica o porquê em português e prepara o score para o [CRM no Salesforce](https://github.com/amaral-code/crm-sales-cloud-b2b) (projeto 02). Os leads são sintéticos, do [gerador](https://github.com/amaral-code/novatech-data-generator) (01); a NovaTech é fictícia. É o projeto 14 da série.
+
+## Como explicar em 1 minuto
+
+1. **Problema:** 697 leads em aberto e 15 vendedores. Sem ordem, um lead com 10% de chance recebe a mesma ligação que um com 40%.
+2. **Decisão:** protocolo commitado antes de qualquer modelo; logística, porque empatou com o XGBoost; cortes de faixa fixos; o CRM recebe a chance de hoje, e não a da entrada. Alternativas e custo em [docs/decisoes.md](docs/decisoes.md).
+3. **Engenharia:** split no tempo com folga, 5 dobras no tempo, teste de 2026 aberto uma vez, SHAP com 3 motivos em português, e a volta ao Salesforce: campos, lista, Flow e carga pela Bulk API com permissão só durante a carga.
+4. **Prova:** no teste de 2026, AUC 0,716, e os 20% de maior score têm 41,5% das conversões. Na org, 697 de 697 leads gravados e 89 tarefas criadas pelo Flow, sem repetir.
+5. **O que deu errado:** o CRM recebia a chance na entrada, até de lead parado há 60 dias. Quem converte converte cedo, então essa lista prometia 124 conversões, e a conta certa é 36. Com a chance de hoje, os 20% de cima pegam 69,0% das conversões, e não 42,5%.
+
+## Onde ele entra
+
+```mermaid
+flowchart LR
+    G["01 gerador<br/>leads e sinais"] --> T["treino até 09/2025<br/>5 dobras no tempo"]
+    T --> M["logística<br/>+ SHAP"]
+    M --> H["chance de hoje<br/>entrada × dias em aberto"]
+    H --> C["02 CRM Salesforce<br/>score, faixa, motivos"]
+    C --> F["Flow: tarefa<br/>para lead Quente"]
+```
+
+## O que rodou e onde
+
+| Peça | Ferramenta | Onde roda | Por quê |
+| --- | --- | --- | --- |
+| Modelos | scikit-learn (logística), XGBoost | local e CI | comparação pela regra do protocolo |
+| Explicação | SHAP | local e CI | 3 motivos por lead |
+| Chance de hoje | Bayes com a demora até converter do treino | local e CI | lead parado perde chance |
+| Metadados | Salesforce DX (campos, Flow, lista, permissões) | org Developer Edition | o score chega ao vendedor |
+| Carga | CLI `sf` (Bulk API) | local, com login na org | 697 leads gravados |
+| CI/CD | GitHub Actions | nuvem do GitHub | testes, release na tag, deploy de teste |
 
 ## Problema
 
@@ -18,6 +48,7 @@ São 697 leads em aberto e 15 vendedores. Sem ordem, um lead com 10% de chance r
 | Baseline e XGBoost | regressão logística e XGBoost, 5 dobras no tempo, só no treino (4.741 leads) |
 | Teste | 1.830 leads de 2026, abertos uma vez, com intervalo por bootstrap |
 | Explicação | SHAP somado por entrada, com 3 motivos por lead |
+| Chance de hoje | a chance da entrada corrigida pelos dias em aberto sem converter |
 | Salesforce | score, faixa, motivos e data no lead; lista "Leads quentes"; Flow que cria a tarefa de ligar até o dia seguinte |
 
 ## Resultado
@@ -57,13 +88,36 @@ A ordem funciona; **a chance dos quentes sai 5,4 pontos acima da real**, então 
 | Flow `Priorizar_Lead_Quente` | lead em aberto que passa a Quente: tarefa de prioridade alta para o dono, com os motivos |
 | Lista `Leads quentes` e 2 conjuntos de permissões | vendas lê; só a carga grava (a edição do número pelo vendedor, que vinha do projeto 02, foi retirada) |
 
-Os 697 leads em aberto têm score em [`entregas/score_dos_leads.csv`](entregas/score_dos_leads.csv): 89 quentes, 213 mornos e 395 frios. **Na org (Developer Edition), em 02/12/2026:** 7 componentes implantados sem erro; 697 de 697 leads gravados, iguais à lista; o Flow criou 89 tarefas, uma por lead quente, com o dono e os motivos certos. Rodar a carga de novo não criou tarefa repetida. Quem gravou perdeu a permissão de gravação depois da carga.
+Os 697 leads em aberto têm score em [`entregas/score_dos_leads.csv`](entregas/score_dos_leads.csv): **20 quentes, 42 mornos e 635 frios**, com 36 conversões esperadas. **Na org (Developer Edition), em 02/12/2026, ainda com a chance da entrada (89 quentes):** 7 componentes implantados sem erro; 697 de 697 leads gravados, iguais à lista; o Flow criou 89 tarefas, uma por lead quente, com o dono e os motivos certos. Rodar a carga de novo não criou tarefa repetida. Quem gravou perdeu a permissão de gravação depois da carga.
+
+## Lead parado perde chance
+
+O score era a chance de converter em 90 dias, calculada na entrada. Mas quem converte converte cedo: mediana de 17 dias, e aos 60 dias só 1,6% dos que vão converter ainda não converteram. Um lead aberto há 60 dias recebia a mesma chance de um que chegou ontem; 21 dos 89 Quentes eram assim.
+
+O [experimento](experimentos/leads_parados.py) tira 6 fotos da base, no fim de cada mês de 2026, fora do treino: 3.496 leads em aberto e 200 conversões depois da foto ([resultado](resultados/leads_parados.csv)).
+
+| Score | AUC | Conversões nos 20% de cima | Os 20% prometem | Os 20% convertem |
+| --- | ---: | ---: | ---: | ---: |
+| chance na entrada (como era) | 0,700 | 42,5% | 42,5% | 12,2% |
+| chance de hoje (como ficou) | 0,878 | 69,0% | 23,0% | 19,7% |
+
+A chance de hoje é a da entrada corrigida por Bayes: dos leads que convertem, quantos ainda não tinham convertido com aquela idade. O vendedor também lê o motivo "aberto há N dias".
+
+## Falhas e achados
+
+| O que aconteceu | Como apareceu | O que mudou |
+| --- | --- | --- |
+| O CRM recebia a chance na entrada, até de lead parado há 60 dias | 6 fotos de 2026, 10/12; teste xfail antes do conserto | chance de hoje; Quentes de 89 para 20; conversões esperadas de 124 para 36 |
+| A chance dos Quentes no teste saía 5,4 pontos acima da real | teste de 2026 | o score serve para ordenar; a promessa é a chance de hoje |
+| XGBoost dava números diferentes no Windows e no Linux | CI, 02/12 | relatório comparado com tolerância de 0,002; logística idêntica |
+| O vendedor podia editar o score | revisão do projeto 02 | permissão de edição retirada; só a carga grava |
 
 ## Limites
 
 - **Os números do XGBoost mudam com o sistema:** o sorteio de linhas e colunas difere entre Windows e Linux (até 0,017 na captura). Os da logística são idênticos, e o CI confere que a escolha é a mesma.
 - **SHAP é associação, não causa:** pedir demo acompanha a conversão; empurrar demo para todos não dá o mesmo efeito.
-- **Lead em aberto há semanas:** o score é a chance na entrada. Quem já passou 60 dias sem converter tem menos chance que o score diz.
+- **A org ainda tem os scores antigos.** A carga de 02/12 gravou a chance da entrada (89 Quentes e 89 tarefas). Refazer a carga muda dados da org e depende de aprovação.
+- **A demora até converter é a mesma para todos.** No gerador, é sorteada à parte; em dado real, conferir se lead grande demora mais.
 - **Hora dos eventos:** o gerador não grava quando a visita ou o e-mail aconteceu, então não dá para provar que tudo veio antes da conversão.
 - **2026 não era desconhecido:** as taxas por canal do período inteiro já tinham aparecido em projetos anteriores. O que o protocolo protege é o desempenho dos modelos.
 
@@ -71,7 +125,7 @@ Os 697 leads em aberto têm score em [`entregas/score_dos_leads.csv`](entregas/s
 
 | Workflow | Quando | O que faz |
 | --- | --- | --- |
-| CI | push e pull request | ruff, 15 testes, validação cruzada refeita, relatório e conversão dos metadados |
+| CI | push e pull request | ruff, 16 testes, validação cruzada refeita, relatório e conversão dos metadados |
 | Release | tag `v*` | refaz o score e o pacote do Salesforce e publica a release |
 | Deploy | push em `force-app` | deploy de teste na org, se houver o segredo `SF_AUTH_URL`; implantar é manual |
 
@@ -81,22 +135,15 @@ Os 697 leads em aberto têm score em [`entregas/score_dos_leads.csv`](entregas/s
 python -m venv .venv
 source .venv/Scripts/activate        # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-pytest -q
+pytest -q                            # 16 testes
 python -m scoring validar            # validação cruzada, só treino
 python -m scoring relatorio          # gráficos, resultados e a lista do CRM
+python experimentos/leads_parados.py # chance da entrada contra a de hoje
 python -m scoring carregar --org ALIAS   # grava na org; exige o deploy antes
 ```
 
----
+Rotina e sintomas: [docs/runbook.md](docs/runbook.md).
 
-## English
-
-Lead scoring for NovaTech, a fictional B2B SaaS, on synthetic leads: probability of converting within 90 days, explained in plain language and prepared for Salesforce. Project 14 of a series.
-
-**Solution.** A protocol committed before any model (time split, three-month gap, selection rule, sealed test); logistic regression vs XGBoost with 5 time folds on 4,741 training leads; SHAP per input; Salesforce fields, list view and a Flow that creates a next-day task for hot leads.
-
-**Result.** Logistic regression was selected: validation AUC 0.7315 vs 0.7325, a gap smaller than its standard error. On 1,830 leads from 2026: **AUC 0.716 (95% CI 0.686 to 0.746)**, and the top 20% by score hold **41.5% of conversions**. Hot leads convert at 42.8% vs 48.2% predicted, so the score ranks better than it promises. **In the org (Developer Edition):** 7 components deployed, 697 of 697 leads scored, 89 tasks created by the Flow (one per hot lead) and none repeated on a second run. SHAP shows association, not cause.
-
-## Licença · License
+## Licença
 
 MIT
