@@ -129,3 +129,12 @@ def test_faixas_do_modelo_sao_as_da_lista_de_opcoes():
 def test_vendas_so_le_o_score():
     r = ET.parse(FONTE / "permissionsets/NovaTech_Score_Leitura.permissionset-meta.xml").getroot()
     assert {e.text for e in r.findall(".//m:editable", NS)} == {"false"}
+
+
+@pytest.mark.xfail(strict=True, reason="achado: o CRM recebe a chance na entrada, mesmo de lead parado há semanas")
+def test_score_do_crm_desconta_o_tempo_em_aberto():
+    # quem converte converte cedo (mediana de 17 dias); aberto há mais de 60 dias, sobra 1,6% da chance de entrada
+    d = crm.lista().merge(D.abertos()[["lead_id", "created_date"]], left_on="ID_NovaTech__c", right_on="lead_id")
+    velho = (D.FIM - d["created_date"]).dt.days > 60
+    assert not (velho & (d["Faixa_do_Score__c"] == "Quente")).any()
+    assert d["Score_do_Lead__c"].sum() / 100 < 40      # conversões esperadas dos 697: 36, e não 124
