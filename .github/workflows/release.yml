@@ -21,7 +21,7 @@ jobs:
       - run: pytest -q
       # a lista do CRM tem de ser idêntica; o relatório é conferido com tolerância nos testes
       - run: python -m scoring relatorio && git diff --exit-code entregas
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - run: npm install --global @salesforce/cli

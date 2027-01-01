@@ -30,7 +30,7 @@ jobs:
       # a validação cruzada refeita tem de chegar na mesma escolha
       - run: python -m scoring validar
       - run: python -m scoring relatorio
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - run: npm install --global @salesforce/cli
